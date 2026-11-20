@@ -1,0 +1,104 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1792596731730,
+      "tag": "0000_plutus_engine_and_challenge_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792650778058,
+      "tag": "0001_profiles_and_engine_tick_risk",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793021198292,
+      "tag": "0002_apply_imported_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793077577112,
+      "tag": "0003_inverted_execution_and_spread_bonus",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793441046497,
+      "tag": "0004_protected_candle_reconciliation",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793556002090,
+      "tag": "0005_restrict_pf_firm_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793786343998,
+      "tag": "0006_stopout_all_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793856236459,
+      "tag": "0007_demo_auto_refill",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793860853179,
+      "tag": "0008_trading_bots",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793947074817,
+      "tag": "0009_hedge_trap_bot",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794081984679,
+      "tag": "0010_whipsaw_bot_mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794169702356,
+      "tag": "0011_whipsaw_tp_sl_100",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794250000000,
+      "tag": "0012_range_box_bot",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795173066743,
+      "tag": "0013_noop_apply_engine",
+      "breakpoints": true
+    }
+  ]
+}
