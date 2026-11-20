@@ -683,6 +683,7 @@ export type Database = {
         Args: { p_position_id: string; p_request_id: string; p_user_id: string }
         Returns: Json
       }
+      pf_engine_dual_grid_step: { Args: never; Returns: number }
       pf_engine_equity: { Args: { p_account_id: string }; Returns: number }
       pf_engine_evaluate_account: {
         Args: { p_account_id: string }
