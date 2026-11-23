@@ -1065,7 +1065,8 @@ function cloudInit(){
  if(!DB.settings.sbUrl||!DB.settings.sbKey)return Promise.reject(new Error('Cloud database is not configured'));
  return new Promise(function(resolve,reject){cloudLoadSdk(function(ok){if(!ok){reject(new Error('Cloud SDK unavailable'));return}
   try{var authOptions={persistSession:true,autoRefreshToken:true};if(window.PLUTUS_NATIVE){if(!window.PLUTUS_SECURE_AUTH_STORAGE)throw new Error('Native secure session storage is unavailable');authOptions.storage=window.PLUTUS_SECURE_AUTH_STORAGE}
-   CLOUD.sb=window.supabase.createClient(DB.settings.sbUrl,DB.settings.sbKey,{auth:authOptions});CLOUD.ok=true;
+   var sharedClient=null;try{if(!window.PLUTUS_NATIVE&&window.parent!==window&&window.parent.location.origin===window.location.origin)sharedClient=window.parent.PLUTUS_CLOUD_CLIENT}catch(e){}
+   CLOUD.sb=sharedClient||window.supabase.createClient(DB.settings.sbUrl,DB.settings.sbKey,{auth:authOptions});CLOUD.ok=true;
    CLOUD.sb.auth.getSession().then(function(r){var au=r.data&&r.data.session&&r.data.session.user;if(au){DB.session=au.id;CLOUD.authRole=(au.app_metadata&&au.app_metadata.role)||null;upsertAuthProfile(au)}return cloudPull().catch(function(e){CLOUD.lastError=e})}).then(function(){CLOUD.hydrated=true;CLOUD.online=PORTAL_ADMIN?true:ENGINE.online;
     return CLOUD.pending&&PORTAL_ADMIN?cloudPush().then(function(){CLOUD.pending=false}):(CLOUD.pending=false,null);
    }).then(function(){return queuePendingEmails()}).then(function(){
