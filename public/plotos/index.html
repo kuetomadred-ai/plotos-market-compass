@@ -4097,7 +4097,7 @@ function pipHTML(v,d){if(!(v>0))return'—';var s=pxf(v,d),n=d>=3?2:1;
  if(DB.settings.lastSym&&SYMBOLS[DB.settings.lastSym])termSym=DB.settings.lastSym;
  if(DB.settings.lastTf&&TFSEC[DB.settings.lastTf])chart.tf=DB.settings.lastTf;
  startFeeds();
- var RESUME=false;if(PREVIEW_DEMO){try{RESUME=localStorage.getItem('plotos_logged_out')==='1'||localStorage.getItem('plotos_real')==='1'}catch(e){}}
+ var RESUME=false;if(PREVIEW_DEMO){try{RESUME=localStorage.getItem('plotos_logged_out')==='1'||localStorage.getItem('plotos_real')==='1'||Object.keys(localStorage).some(function(k){return/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k)})}catch(e){}}
  if(PREVIEW_DEMO&&!RESUME){enterDemo()}
  else{
  cloudInit().then(function(){return seed()}).then(function(){
