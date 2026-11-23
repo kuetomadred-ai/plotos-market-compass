@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -22,10 +21,7 @@ export const Route = createFileRoute("/")({
 function App() {
   const [search, setSearch] = useState<string | null>(null);
   useEffect(() => {
-    const host = window as Window & { PLUTUS_CLOUD_CLIENT?: typeof supabase };
-    host.PLUTUS_CLOUD_CLIENT = supabase;
     setSearch(window.location.search);
-    return () => { delete host.PLUTUS_CLOUD_CLIENT; };
   }, []);
   if (search === null) return null;
   const iframeSrc = `/plotos/index.html${search}`;

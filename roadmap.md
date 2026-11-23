@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Fix published terminal authentication by removing parent-client coupling; verify persisted preferred-account entry and publish.
+
 - [x] Default to the requested server account after authenticated entry; preserve sessions and correct the imported terminal's Cloud connection.
 
 - [ ] Add server candle reconciliation, recover missed SL/TP ranges on reconnect, and verify exact simulated threshold accounting.

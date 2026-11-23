@@ -12,6 +12,7 @@
 - Keep `/` as the canonical trading screen and redirect the legacy `/index` preview URL to it so imported preview links remain valid.
 - Preserve the imported static terminal in its same-origin iframe; the explicit demo query opens its existing paper account without waiting for external authentication, while native and staff entry retain authentication.
 - Normal terminal entry restores the private persisted auth session and selects the configured default only from the caller's returned accounts; never embed login credentials or auto-create a demo on normal entry.
+- Initialize terminal authentication with its bundled SDK and explicit public configuration, not a parent-page client; this keeps published and native entry independent of parent environment variables while retaining persisted sessions.
 - The current Cloud Drizzle migration set is authoritative for the engine; historical Supabase SQL is reference-only, preventing duplicate schema paths.
 - Route terminal engine calls through same-origin `/api/public/engine/*` handlers that verify bearer identity; ordinary reads use the caller's RLS client and privileged RPC writes derive user identity server-side, so static clients never require a separate privileged server.
 - Run quote monitoring through the managed cron-authenticated callback, never through browser timers as the independent source of risk enforcement.
