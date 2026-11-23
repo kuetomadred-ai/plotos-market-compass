@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Default to the requested server account after authenticated entry; preserve sessions and correct the imported terminal's Cloud connection.
+
 - [ ] Add server candle reconciliation, recover missed SL/TP ranges on reconnect, and verify exact simulated threshold accounting.
 - [ ] Keep offline paper trading separate from server positions and preserve both across reconnects; never replay offline fills as live orders.
 

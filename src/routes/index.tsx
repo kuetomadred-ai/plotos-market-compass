@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,8 +19,10 @@ export const Route = createFileRoute("/")({
 });
 
 function App() {
-  const search = typeof window !== "undefined" ? window.location.search : "";
-  const iframeSrc = `/plotos/index.html${search || "?demo=1"}`;
+  const [search, setSearch] = useState<string | null>(null);
+  useEffect(() => { setSearch(window.location.search); }, []);
+  if (search === null) return null;
+  const iframeSrc = `/plotos/index.html${search}`;
 
   return (
     <iframe

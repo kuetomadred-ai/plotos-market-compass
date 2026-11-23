@@ -1011,6 +1011,7 @@ var CLOUD={ok:false,online:false,hydrated:false,pending:false,authRole:null,sb:n
 var ENGINE={base:window.PLUTUS_ENGINE_CLIENT.baseUrl(window.PLUTUS_ENGINE_API_URL),online:false,ready:false,syncing:false,syncPromise:null,lastError:null};
 function engineRequest(path,body){return window.PLUTUS_ENGINE_CLIENT.request(ENGINE.base,CLOUD.sb,(window.PLUTUS_NATIVE?'':'/api/public/engine')+path,body)}
 function engineUuid(){return window.PLUTUS_ENGINE_CLIENT.uuid()}
+function selectDefaultAccount(ids,current){if(ids.indexOf(current)>=0)return current;var preferred=String(window.PLUTUS_DEFAULT_ACCOUNT||'');return ids.indexOf(preferred)>=0?preferred:(ids[0]||null)}
 function enginePosition(x,accountId,userId){return{id:x.id,accId:accountId,userId:userId,symbol:x.symbol,side:x.side,lots:+x.lots,entry:+x.entry_price,sl:x.stop_loss==null?null:+x.stop_loss,tp:x.take_profit==null?null:+x.take_profit,ts:0,openedAt:Date.parse(x.opened_at)||Date.now(),swap:0,src:'server',state:x.status}}
 function engineRefresh(){
  if(PORTAL_ADMIN)return Promise.resolve(false);
@@ -1039,7 +1040,7 @@ function engineRefresh(){
   DB.history=DB.history.filter(keepRow).concat(history);
   DB.accounts=DB.accounts.filter(keepAcc).concat(accounts);
   var myIds=DB.accounts.filter(function(a){return a.userId===u.id&&a.status!=='CLOSED'}).map(function(a){return a.id});
-  if(myIds.indexOf(DB.activeAcc[u.id])<0)DB.activeAcc[u.id]=myIds[0]||null;
+  DB.activeAcc[u.id]=selectDefaultAccount(myIds,DB.activeAcc[u.id]);
   ENGINE.online=true;ENGINE.ready=true;ENGINE.lastError=null;CLOUD.online=true;
 	  if(view!=='auth'&&view!=='admin'&&!$('#ovl').classList.contains('on')){renderStrip();if(view==='trade')paintTrade(true);if(view==='hist')renderHist();if(view==='dash')renderDash();if(view==='charts'){chartDrawLines();renderChartPositionBar()}}
   return true;
@@ -1063,7 +1064,7 @@ function cloudLoadSdk(cb){if(window.supabase)return cb(true);
 function cloudInit(){
  if(!DB.settings.sbUrl||!DB.settings.sbKey)return Promise.reject(new Error('Cloud database is not configured'));
  return new Promise(function(resolve,reject){cloudLoadSdk(function(ok){if(!ok){reject(new Error('Cloud SDK unavailable'));return}
-  try{var authOptions={};if(window.PLUTUS_NATIVE){if(!window.PLUTUS_SECURE_AUTH_STORAGE)throw new Error('Native secure session storage is unavailable');authOptions.storage=window.PLUTUS_SECURE_AUTH_STORAGE}
+  try{var authOptions={persistSession:true,autoRefreshToken:true};if(window.PLUTUS_NATIVE){if(!window.PLUTUS_SECURE_AUTH_STORAGE)throw new Error('Native secure session storage is unavailable');authOptions.storage=window.PLUTUS_SECURE_AUTH_STORAGE}
    CLOUD.sb=window.supabase.createClient(DB.settings.sbUrl,DB.settings.sbKey,{auth:authOptions});CLOUD.ok=true;
    CLOUD.sb.auth.getSession().then(function(r){var au=r.data&&r.data.session&&r.data.session.user;if(au){DB.session=au.id;CLOUD.authRole=(au.app_metadata&&au.app_metadata.role)||null;upsertAuthProfile(au)}return cloudPull().catch(function(e){CLOUD.lastError=e})}).then(function(){CLOUD.hydrated=true;CLOUD.online=PORTAL_ADMIN?true:ENGINE.online;
     return CLOUD.pending&&PORTAL_ADMIN?cloudPush().then(function(){CLOUD.pending=false}):(CLOUD.pending=false,null);
@@ -1231,7 +1232,7 @@ function enterDemo(){
  if(PORTAL_ADMIN){toast('Demo trading login is available from the Trading Portal only','dn');return}
  var K='plutus_demo_device_v1',cred=null;try{cred=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
  function create(){var id=(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,function(c){return(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)}));
-  return fetch((window.PLUTUS_NATIVE?'https://plotos-trade.lovable.app':'')+'/api/public/demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:id})}).then(function(r){return r.json().then(function(j){if(!r.ok||!j.email)throw new Error(j.error||'Demo unavailable');cred={email:j.email,password:j.password};localStorage.setItem(K,JSON.stringify(cred));return cred})})}
+  return fetch((window.PLUTUS_NATIVE?'https://plotos-market-compass.lovable.app':'')+'/api/public/demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:id})}).then(function(r){return r.json().then(function(j){if(!r.ok||!j.email)throw new Error(j.error||'Demo unavailable');cred={email:j.email,password:j.password};localStorage.setItem(K,JSON.stringify(cred));return cred})})}
  toast('Opening your demo account…','up');
  (cred?Promise.resolve(cred):create()).then(function(c){return doLogin(c.email,c.password).then(function(err){if(err&&/credentials/i.test(err)){localStorage.removeItem(K);return create().then(function(c2){return doLogin(c2.email,c2.password)})}return err})})
   .then(function(err){if(err)throw new Error(err);enterApp(false)})
