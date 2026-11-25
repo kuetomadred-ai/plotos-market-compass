@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Disable US30 on 9477717 and create a separate $1,000 paper account with a New York opening-session 20-point grid, proportional lots and one open position per side/level; close all at session end and refill to $1,000 after stopout, as requested.
+
 - [ ] Fix published terminal authentication by removing parent-client coupling; verify persisted preferred-account entry and publish.
 
 - [x] Default to the requested server account after authenticated entry; preserve sessions and correct the imported terminal's Cloud connection.

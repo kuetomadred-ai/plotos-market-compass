@@ -316,6 +316,57 @@ export type Database = {
           },
         ]
       }
+      pf_engine_open_grid: {
+        Row: {
+          account_id: string
+          anchor: number | null
+          approved: boolean
+          bot_id: string
+          end_action: string | null
+          last_mid: number | null
+          refill_amount: number | null
+          session_day: string | null
+          user_id: string
+        }
+        Insert: {
+          account_id: string
+          anchor?: number | null
+          approved?: boolean
+          bot_id: string
+          end_action?: string | null
+          last_mid?: number | null
+          refill_amount?: number | null
+          session_day?: string | null
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          anchor?: number | null
+          approved?: boolean
+          bot_id?: string
+          end_action?: string | null
+          last_mid?: number | null
+          refill_amount?: number | null
+          session_day?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pf_engine_open_grid_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "pf_engine_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pf_engine_open_grid_bot_id_fkey"
+            columns: ["bot_id"]
+            isOneToOne: true
+            referencedRelation: "pf_engine_bots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pf_engine_orders: {
         Row: {
           account_id: string
@@ -392,6 +443,8 @@ export type Database = {
           closed_at: string | null
           entry_price: number
           exit_price: number | null
+          grid_bot_id: string | null
+          grid_price: number | null
           id: string
           lots: number
           opened_at: string
@@ -413,6 +466,8 @@ export type Database = {
           closed_at?: string | null
           entry_price: number
           exit_price?: number | null
+          grid_bot_id?: string | null
+          grid_price?: number | null
           id?: string
           lots: number
           opened_at?: string
@@ -434,6 +489,8 @@ export type Database = {
           closed_at?: string | null
           entry_price?: number
           exit_price?: number | null
+          grid_bot_id?: string | null
+          grid_price?: number | null
           id?: string
           lots?: number
           opened_at?: string
@@ -455,6 +512,13 @@ export type Database = {
             columns: ["account_id"]
             isOneToOne: false
             referencedRelation: "pf_engine_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pf_engine_positions_grid_bot_id_fkey"
+            columns: ["grid_bot_id"]
+            isOneToOne: false
+            referencedRelation: "pf_engine_bots"
             referencedColumns: ["id"]
           },
           {
@@ -735,6 +799,8 @@ export type Database = {
           closed_at: string | null
           entry_price: number
           exit_price: number | null
+          grid_bot_id: string | null
+          grid_price: number | null
           id: string
           lots: number
           opened_at: string
@@ -756,6 +822,11 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      pf_engine_open_grid_step: { Args: { p_now?: string }; Returns: number }
+      pf_engine_open_grid_step_for_bot: {
+        Args: { p_bot_id: string; p_now: string }
+        Returns: number
       }
       pf_engine_place_order: {
         Args: {
@@ -794,6 +865,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      pf_open_grid_lots: { Args: { p_balance: number }; Returns: number }
+      pf_us_cash_open: { Args: { p_day: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

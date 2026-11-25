@@ -19,3 +19,4 @@
 - Reconcile only completed, post-entry/post-protection candles with a declared compatible bid/ask basis; record unknown basis and dual-hit ambiguity rather than invent historical fills or exact timestamps.
 - Isolate offline paper accounts from server-owned accounts, retain both on refresh, and never replay offline fills as server orders; this preserves continuity without falsifying server state.
 - Historical Supabase SQL lives in docs/legacy-supabase-sql/ (reference-only) so it is never replayed as a migration alongside the Drizzle set.
+- Opening-session grids use a dedicated quote-driven engine, New York cash-market calendar, and a unique open-position key per bot/price/side; legacy DCA must exclude dedicated modes to avoid duplicate execution.
