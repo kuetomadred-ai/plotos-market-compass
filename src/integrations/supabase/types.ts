@@ -321,33 +321,69 @@ export type Database = {
           account_id: string
           anchor: number | null
           approved: boolean
+          backfill_skipped: boolean
           bot_id: string
+          current_level: number
+          cycle_equity: number | null
           end_action: string | null
+          end_offset_minutes: number
+          equity_target: number
+          halted: boolean
           last_mid: number | null
+          magic: number
+          max_drawdown_money: number
+          max_open_positions: number
+          min_margin_level_pct: number
+          profile: string
           refill_amount: number | null
           session_day: string | null
+          start_offset_minutes: number
           user_id: string
         }
         Insert: {
           account_id: string
           anchor?: number | null
           approved?: boolean
+          backfill_skipped?: boolean
           bot_id: string
+          current_level?: number
+          cycle_equity?: number | null
           end_action?: string | null
+          end_offset_minutes?: number
+          equity_target?: number
+          halted?: boolean
           last_mid?: number | null
+          magic?: number
+          max_drawdown_money?: number
+          max_open_positions?: number
+          min_margin_level_pct?: number
+          profile?: string
           refill_amount?: number | null
           session_day?: string | null
+          start_offset_minutes?: number
           user_id: string
         }
         Update: {
           account_id?: string
           anchor?: number | null
           approved?: boolean
+          backfill_skipped?: boolean
           bot_id?: string
+          current_level?: number
+          cycle_equity?: number | null
           end_action?: string | null
+          end_offset_minutes?: number
+          equity_target?: number
+          halted?: boolean
           last_mid?: number | null
+          magic?: number
+          max_drawdown_money?: number
+          max_open_positions?: number
+          min_margin_level_pct?: number
+          profile?: string
           refill_amount?: number | null
           session_day?: string | null
+          start_offset_minutes?: number
           user_id?: string
         }
         Relationships: [
@@ -444,6 +480,8 @@ export type Database = {
           entry_price: number
           exit_price: number | null
           grid_bot_id: string | null
+          grid_comment: string | null
+          grid_level: number | null
           grid_price: number | null
           id: string
           lots: number
@@ -467,6 +505,8 @@ export type Database = {
           entry_price: number
           exit_price?: number | null
           grid_bot_id?: string | null
+          grid_comment?: string | null
+          grid_level?: number | null
           grid_price?: number | null
           id?: string
           lots: number
@@ -490,6 +530,8 @@ export type Database = {
           entry_price?: number
           exit_price?: number | null
           grid_bot_id?: string | null
+          grid_comment?: string | null
+          grid_level?: number | null
           grid_price?: number | null
           id?: string
           lots?: number
@@ -698,6 +740,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      pf_broker_grid_step: {
+        Args: { p_bot_id?: string; p_now?: string }
+        Returns: number
+      }
       pf_engine_bot_step: { Args: never; Returns: number }
       pf_engine_cancel_order: {
         Args: { p_order_id: string; p_user_id: string }
@@ -800,6 +846,8 @@ export type Database = {
           entry_price: number
           exit_price: number | null
           grid_bot_id: string | null
+          grid_comment: string | null
+          grid_level: number | null
           grid_price: number | null
           id: string
           lots: number
@@ -865,6 +913,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      pf_is_broker_grid: { Args: { p_account: string }; Returns: boolean }
       pf_open_grid_lots: { Args: { p_balance: number }; Returns: number }
       pf_us_cash_open: { Args: { p_day: string }; Returns: string }
     }

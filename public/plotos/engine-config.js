@@ -7,4 +7,4 @@ window.PLUTUS_PAYMENTS_API_URL = "";
 // Public configuration only. Account selection never grants access or embeds credentials.
 window.PLUTUS_SUPABASE_URL = "https://c--083700fb-ff57-4a63-b3a1-bd9454e89190-prod.lovable.cloud";
 window.PLUTUS_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_7JQdOqzWpmW5TeBnMOb1fQ_g3cM3gcD";
-window.PLUTUS_DEFAULT_ACCOUNT = "9477717";
+window.PLUTUS_DEFAULT_ACCOUNT = "7388181";

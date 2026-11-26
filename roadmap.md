@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Complete the English-spec fixed-lot hedged US30 grid, prepare the portable MT5 EA, verify its rules, configure the separate demo as the private default and provide login.
+
 - [ ] Disable US30 on 9477717 and create a separate $1,000 paper account with a New York opening-session 20-point grid, proportional lots and one open position per side/level; close all at session end and refill to $1,000 after stopout, as requested.
 
 - [ ] Fix published terminal authentication by removing parent-client coupling; verify persisted preferred-account entry and publish.

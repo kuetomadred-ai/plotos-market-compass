@@ -10,14 +10,14 @@ new Function("window", config)(Object.assign(windowConfig, { location: { origin:
 const select = new Function("window", "ids", "current", source);
 
 describe("private default account", () => {
-  it("selects account 9477717 when it belongs to the signed-in user", () => {
-    expect(select(windowConfig, ["50001", "9477717"], null)).toBe("9477717");
+  it("selects account 7388181 when it belongs to the signed-in user", () => {
+    expect(select(windowConfig, ["50001", "7388181"], null)).toBe("7388181");
   });
   it("does not select another user's account", () => {
     expect(select(windowConfig, ["50001"], null)).toBe("50001");
     expect(select(windowConfig, [], null)).toBeNull();
   });
   it("preserves a deliberate switch during the session", () => {
-    expect(select(windowConfig, ["50001", "9477717"], "50001")).toBe("50001");
+    expect(select(windowConfig, ["50001", "7388181"], "50001")).toBe("50001");
   });
 });
