@@ -141,6 +141,13 @@
       "when": 1795674226695,
       "tag": "0019_fixed_hedged_grid_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795806859788,
+      "tag": "0020_broker_grid_session_close",
+      "breakpoints": true
     }
   ]
 }

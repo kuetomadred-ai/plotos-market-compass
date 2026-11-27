@@ -22,3 +22,4 @@
 - Opening-session grids use a dedicated quote-driven engine, New York cash-market calendar, and a unique open-position key per bot/price/side; legacy DCA must exclude dedicated modes to avoid duplicate execution.
 - Keep the broker-style hedged-grid profile isolated from educational mid-price execution and rebates; its standard bid/ask accounting must not alter other strategies.
 - Keep the MT5 strategy math separate from broker execution and persist ambiguous order locks; uncertainty must halt that side instead of risking duplicate orders.
+- Broker hedged grid closes all its positions and resets the anchor once the window ends when end_action=CLOSE; keeps sessions independent.
