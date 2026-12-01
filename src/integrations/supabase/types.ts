@@ -25,6 +25,7 @@ export type Database = {
           id: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action?: string | null
           actor?: string | null
@@ -59,6 +60,7 @@ export type Database = {
           subject: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -105,6 +107,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance: number
           challenge_status?: string
@@ -175,6 +178,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           active?: boolean
@@ -244,6 +248,7 @@ export type Database = {
           tick_value: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           contract_size?: number
           enabled?: boolean
@@ -268,19 +273,20 @@ export type Database = {
           amount: number
           balance_after: number
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           event: string
           id: number
           position_id: string | null
           request_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           amount: number
           balance_after: number
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           event: string
           id?: never
           position_id?: string | null
@@ -292,7 +298,7 @@ export type Database = {
           amount?: number
           balance_after?: number
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           event?: string
           id?: never
           position_id?: string | null
@@ -337,9 +343,11 @@ export type Database = {
           profile: string
           refill_amount: number | null
           session_day: string | null
+          spread_bonus_multiplier: number
           start_offset_minutes: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           anchor?: number | null
@@ -360,6 +368,7 @@ export type Database = {
           profile?: string
           refill_amount?: number | null
           session_day?: string | null
+          spread_bonus_multiplier?: number
           start_offset_minutes?: number
           user_id: string
         }
@@ -383,6 +392,7 @@ export type Database = {
           profile?: string
           refill_amount?: number | null
           session_day?: string | null
+          spread_bonus_multiplier?: number
           start_offset_minutes?: number
           user_id?: string
         }
@@ -421,6 +431,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           created_at?: string
@@ -498,6 +509,7 @@ export type Database = {
           take_profit: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           close_reason?: string | null
@@ -587,6 +599,7 @@ export type Database = {
           received_at: string
           symbol: string
         }
+        ComputedFields: never
         Insert: {
           ask: number
           bid: number
@@ -627,6 +640,7 @@ export type Database = {
           symbol: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           close_reason: string
@@ -683,17 +697,18 @@ export type Database = {
       }
       pf_firm: {
         Row: {
-          blob: Json
+          blob: NonNullable<Json>
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          blob?: Json
+          blob?: NonNullable<Json>
           id: string
           updated_at?: string
         }
         Update: {
-          blob?: Json
+          blob?: NonNullable<Json>
           id?: string
           updated_at?: string
         }
@@ -701,17 +716,18 @@ export type Database = {
       }
       pf_users_data: {
         Row: {
-          blob: Json
+          blob: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          blob?: Json
+          blob?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          blob?: Json
+          blob?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -723,6 +739,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           display_name?: string
           id: string
@@ -744,7 +761,7 @@ export type Database = {
         Args: { p_bot_id?: string; p_now?: string }
         Returns: number
       }
-      pf_engine_bot_step: { Args: never; Returns: number }
+      pf_engine_bot_step: { Args: Record<PropertyKey, never>; Returns: number }
       pf_engine_cancel_order: {
         Args: { p_order_id: string; p_user_id: string }
         Returns: {
@@ -793,13 +810,19 @@ export type Database = {
         Args: { p_position_id: string; p_request_id: string; p_user_id: string }
         Returns: Json
       }
-      pf_engine_dual_grid_step: { Args: never; Returns: number }
+      pf_engine_dual_grid_step: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       pf_engine_equity: { Args: { p_account_id: string }; Returns: number }
       pf_engine_evaluate_account: {
         Args: { p_account_id: string }
         Returns: string
       }
-      pf_engine_evaluate_all: { Args: never; Returns: number }
+      pf_engine_evaluate_all: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       pf_engine_modify_order: {
         Args: {
           p_order_id: string

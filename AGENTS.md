@@ -23,3 +23,4 @@
 - Keep the broker-style hedged-grid profile isolated from educational mid-price execution and rebates; its standard bid/ask accounting must not alter other strategies.
 - Keep the MT5 strategy math separate from broker execution and persist ambiguous order locks; uncertainty must halt that side instead of risking duplicate orders.
 - Broker hedged grid closes all its positions and resets the anchor once the window ends when end_action=CLOSE; keeps sessions independent.
+- Spread bonus on close is opt-in per account via pf_engine_open_grid.spread_bonus_multiplier (0 = off); keeps other accounts' accounting unchanged.

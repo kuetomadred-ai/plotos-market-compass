@@ -148,6 +148,13 @@
       "when": 1795806859788,
       "tag": "0020_broker_grid_session_close",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796116079752,
+      "tag": "0021_dow_double_spread_bonus",
+      "breakpoints": true
     }
   ]
 }
