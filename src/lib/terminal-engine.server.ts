@@ -97,6 +97,16 @@ export async function handleTerminalRequest(request: Request, path: string) {
         } else return reply({ error: 'Not found' }, 404)
       }
     }
+    // Broker hedged-grid accounts close only by target, full stop-out or session end.
+    if (args['p_position_id']) {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+      const admin = supabaseAdmin as SupabaseClient
+      const { data: pos } = await admin.from('pf_engine_positions').select('account_id').eq('id', args['p_position_id'] as string).eq('user_id', userId).maybeSingle()
+      if (pos) {
+        const { data: grid } = await admin.from('pf_engine_open_grid').select('account_id').eq('account_id', pos.account_id).eq('profile', 'BROKER_HEDGE').maybeSingle()
+        if (grid) return reply({ error: 'Manual close is disabled for this bot account' }, 409)
+      }
+    }
     // Identity is verified above; engine RPCs enforce ownership atomically using p_user_id.
     // Order execution cannot depend on whether the minute monitor just ran.
     const { refreshEngineQuotes } = await import('./engine-quotes.server')

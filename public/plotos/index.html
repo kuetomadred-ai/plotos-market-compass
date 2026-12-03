@@ -3033,7 +3033,7 @@ function renderStrip(){var acc=myAcc(),el=$('#posStrip');if(!el)return;
  var ords=accOrders(acc);
  if(ords.length)chips+='<span class="pchip add" id="stripOrd">'+ords.length+' ORD</span>';
  chips+='<span class="pchip add" id="stripList">≡ LIST</span>';
- if(pos.length>1)chips+='<span class="pchip add" id="stripClose" style="color:var(--dn);border-color:var(--dn)">CLOSE ALL</span>';
+
  el.innerHTML=chips;
  $$('#posStrip [data-edit]').forEach(function(b){b.onclick=function(){
   var p=DB.positions.find(function(x){return x.id===b.getAttribute('data-edit')});if(p)editPositionModal(p)}});
@@ -3063,7 +3063,6 @@ function renderTrade(){var el=$('#v-trade'),a=myAcc();
  '<button class="pib" id="tAcc" title="Switch account">'+accSvg()+'</button>'+
  '<button class="pib" id="thNew" title="New order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 9v6M9 12h6"/></svg></button>'+
  '<button class="pib" id="thHist" title="History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></button>'+
- '<button class="pib" id="thCloseAll" title="Close all" style="color:var(--dn)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 8h13M14 4.5L17.5 8 14 11.5M20 16H7M10 12.5L6.5 16l3.5 3.5"/></svg></button>'+
  '</div>';
 	 if(!a){var reason=!ENGINE.base?'Trading API URL is not configured.':!ENGINE.online?'Trading server is unavailable.':'No server-side paper account has been provisioned for this user.';el.innerHTML=html+'<div class="na-card"><h3>No server trading account</h3><p>'+esc(reason)+' Local accounts and local order execution are disabled.</p></div>';return}
  html+='<div class="tradebar"><button id="tradeChart">CHART</button><button class="primary" id="tradeNew">NEW ORDER</button><button id="tradeOrders">ORDERS</button><button id="tradeHistory">HISTORY</button></div>'+ 
@@ -3078,9 +3077,6 @@ function renderTrade(){var el=$('#v-trade'),a=myAcc();
  $('#thNew').onclick=function(){orderTicket()};
  $('#tradeChart').onclick=function(){navGo('charts')};$('#tradeNew').onclick=orderTicket;$('#tradeOrders').onclick=positionsModal;$('#tradeHistory').onclick=function(){navGo('hist')};
  $('#thHist').onclick=function(){navGo('hist')};
- $('#thCloseAll').onclick=function(){
-  confirmM('Close all positions','All open positions will be closed at market.','Close all',true)
-	   .then(function(ok){if(ok)TradingProvider.closeAll().then(function(done){toast(done?'All positions closed':'Some positions remain open',done?'up':'wn');renderStrip();paintTrade(true);if(view==='hist')renderHist();chartDrawLines()})})};
  paintTrade(true)}
 function paintTrade(force){var a=myAcc();if(!a||view!=='trade'||!$('#posList'))return;
  var pos=accPositions(a),ords=accOrders(a),M=accMetrics(a);
@@ -3089,10 +3085,10 @@ function paintTrade(force){var a=myAcc();if(!a||view!=='trade'||!$('#posList'))r
  $('#tFree').textContent=money(M.free);
  $('#tMl').textContent=M.um>0?M.ml.toFixed(0)+'%':'—';
  var el=$('#posList');
- var want=pos.length+(pos.length>=2?1:0);
+ var want=pos.length;
  if(force||el.childElementCount!==want){
-  el.innerHTML=pos.length?pos.map(posRow).join('')+(pos.length>=2?'<button id="posCloseAll" style="display:block;width:calc(100% - 28px);margin:10px 14px;padding:12px;border:1px solid var(--dn);background:transparent;color:var(--dn);font-weight:700;border-radius:8px;letter-spacing:.5px">CLOSE ALL POSITIONS ('+pos.length+')</button>':''):'<div class="empty">No open positions — tap Charts to trade</div>';
-  bindPosButtons(el);var cb=$('#posCloseAll');if(cb)cb.onclick=function(){$('#thCloseAll').onclick()}}
+  el.innerHTML=pos.length?pos.map(posRow).join(''):'<div class="empty">No open positions — tap Charts to trade</div>';
+  bindPosButtons(el)}
  pos.forEach(function(p){var q=Q[p.symbol];
   var px=q.bid>0?(p.side==='buy'?q.bid:q.ask):0;var pnl=px?pnlUSD(p,px):0;
   var pe=el.querySelector('[data-pnl="'+p.id+'"]');

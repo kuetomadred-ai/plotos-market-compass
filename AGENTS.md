@@ -24,3 +24,4 @@
 - Keep the MT5 strategy math separate from broker execution and persist ambiguous order locks; uncertainty must halt that side instead of risking duplicate orders.
 - Broker hedged grid closes all its positions and resets the anchor once the window ends when end_action=CLOSE; keeps sessions independent.
 - Spread bonus on close is opt-in per account via pf_engine_open_grid.spread_bonus_multiplier (0 = off); keeps other accounts' accounting unchanged.
+- Positions on BROKER_HEDGE grid accounts reject manual close/partial/protection at the engine API; they close only by target, full stop-out or session end.
