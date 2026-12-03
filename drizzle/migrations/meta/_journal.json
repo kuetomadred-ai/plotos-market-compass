@@ -162,6 +162,13 @@
       "when": 1796312065857,
       "tag": "0022_dow_session_balance_reset",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796313785284,
+      "tag": "0023_dow_block_manual_close",
+      "breakpoints": true
     }
   ]
 }
