@@ -343,6 +343,7 @@ export type Database = {
           profile: string
           refill_amount: number | null
           session_day: string | null
+          session_reset_balance: number
           spread_bonus_multiplier: number
           start_offset_minutes: number
           user_id: string
@@ -368,6 +369,7 @@ export type Database = {
           profile?: string
           refill_amount?: number | null
           session_day?: string | null
+          session_reset_balance?: number
           spread_bonus_multiplier?: number
           start_offset_minutes?: number
           user_id: string
@@ -392,6 +394,7 @@ export type Database = {
           profile?: string
           refill_amount?: number | null
           session_day?: string | null
+          session_reset_balance?: number
           spread_bonus_multiplier?: number
           start_offset_minutes?: number
           user_id?: string

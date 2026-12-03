@@ -25,3 +25,4 @@
 - Broker hedged grid closes all its positions and resets the anchor once the window ends when end_action=CLOSE; keeps sessions independent.
 - Spread bonus on close is opt-in per account via pf_engine_open_grid.spread_bonus_multiplier (0 = off); keeps other accounts' accounting unchanged.
 - Positions on BROKER_HEDGE grid accounts reject manual close/partial/protection at the engine API; they close only by target, full stop-out or session end.
+- Broker hedged grid resets the account balance to pf_engine_open_grid.session_reset_balance after session-end close when >0, with a ledger entry; keeps each session starting from the same capital.
