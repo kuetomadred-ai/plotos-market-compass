@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Connect source-only reverse copying from Dow 7388181 to cTrader demo 10147665. Credentials and read-only connection checks first; activation is blocked until durable event delivery, duplicate-order locks, token renewal and a real-session demo flow are verified. Never substitute a standalone grid or minute polling for fast copying.
+  - [x] Store cTrader credentials securely and verify application, selected demo account and US30 contract through the new read-only handshake.
+
 - [x] Configure Dow account 7388181 for 2 fixed lots; live read-only tests verify settings and exact historical TP settlement. Reverse-copy limitations explained; signed-in UI verification unavailable because the editor identity has no app account.
 
 - [ ] Complete the English-spec fixed-lot hedged US30 grid, prepare the portable MT5 EA, verify its rules, configure the separate demo as the private default and provide login.

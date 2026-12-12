@@ -21,6 +21,18 @@ export async function handleTerminalRequest(request: Request, path: string) {
   if (authError || !identity.user) return reply({ error: 'Please sign in again.' }, 401)
   const userId = identity.user.id
   try {
+    if (request.method === 'GET' && path === 'v1/copier/status') {
+      // Only the source account's verified owner may inspect this private bridge.
+      const { data: source, error } = await client.from('pf_engine_accounts').select('id').eq('id', '7388181').eq('user_id', userId).maybeSingle()
+      if (error) throw error
+      if (!source) return reply({ error: 'Account not found' }, 404)
+      const clientId = process.env['CTRADER_CLIENT_ID']
+      const clientSecret = process.env['CTRADER_CLIENT_SECRET']
+      const accessToken = process.env['CTRADER_ACCESS_TOKEN']
+      if (!clientId || !clientSecret || !accessToken) return reply({ connected: false, copyingActive: false, error: 'Copier credentials unavailable' }, 503)
+      const { inspectCTraderConnection } = await import('./ctrader.server')
+      return reply(await inspectCTraderConnection({ clientId, clientSecret, accessToken }))
+    }
     if (request.method === 'GET' && path === 'v1/accounts') {
       const { data, error } = await client.from('pf_engine_accounts').select('*').eq('user_id', userId).order('id')
       if (error) throw error
