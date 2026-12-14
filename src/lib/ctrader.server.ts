@@ -13,7 +13,7 @@ type BrokerSocket = Pick<
 type Credentials = { clientId: string; clientSecret: string; accessToken: string };
 type Message = { payloadType: number; payload?: Record<string, unknown> };
 
-async function openBrokerSocket(): Promise<BrokerSocket> {
+export async function openBrokerSocket(): Promise<BrokerSocket> {
   // Workers use fetch upgrades for outbound sockets; the constructor is dev-only.
   const runtime = globalThis as typeof globalThis & { WebSocketPair?: unknown };
   if (runtime.WebSocketPair) {

@@ -48,6 +48,71 @@ export type Database = {
         }
         Relationships: []
       }
+      pf_ctrader_copier_settings: {
+        Row: {
+          enabled: boolean
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      pf_ctrader_copy_events: {
+        Row: {
+          created_at: string
+          ctrader_position_id: number | null
+          error: string | null
+          id: number
+          kind: string
+          latency_ms: number | null
+          lots: number
+          processed_at: string | null
+          side: string
+          source_position_id: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ctrader_position_id?: number | null
+          error?: string | null
+          id?: number
+          kind: string
+          latency_ms?: number | null
+          lots: number
+          processed_at?: string | null
+          side: string
+          source_position_id: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ctrader_position_id?: number | null
+          error?: string | null
+          id?: number
+          kind?: string
+          latency_ms?: number | null
+          lots?: number
+          processed_at?: string | null
+          side?: string
+          source_position_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       pf_email_queue: {
         Row: {
           body: string | null
