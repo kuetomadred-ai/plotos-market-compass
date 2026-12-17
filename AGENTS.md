@@ -27,3 +27,4 @@
 - Positions on BROKER_HEDGE grid accounts reject manual close/partial/protection at the engine API; they close only by target, full stop-out or session end.
 - Broker hedged grid resets the account balance to pf_engine_open_grid.session_reset_balance after session-end close when >0, with a ledger entry; keeps each session starting from the same capital.
 - Keep cTrader credentials server-only and expose read-only bridge checks only to the source account owner; a successful handshake must never imply copying is active without durable event delivery, persistent order locks, token renewal and a verified demo session.
+- Dispatch actual cTrader source events only under a database lease, with encrypted token rotation and fail-closed ambiguous fills; request-scoped sockets never promise unattended low-latency execution or replay historical opens.

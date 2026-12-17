@@ -176,6 +176,13 @@
       "when": 1797256047313,
       "tag": "0024_ctrader_copy_outbox",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797543516631,
+      "tag": "0025_ctrader_serial_dispatch",
+      "breakpoints": true
     }
   ]
 }

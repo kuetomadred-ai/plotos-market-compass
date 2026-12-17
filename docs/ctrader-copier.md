@@ -1,31 +1,32 @@
-# cTrader reverse copier — readiness
+# cTrader source-only reverse copier
 
-## Verified
+## Contract
 
-- Application and demo account authentication succeeded against cTrader Open API.
-- Source: PLUTUS account 7388181. Target: demo account 10147665 only.
-- US30 symbol ID: 10015. Broker `lotSize`: 100 (hundredths of a unit).
-- Two source lots map to API volume 200; do not multiply by 100 again.
-- Credentials are in the secret store, never source files or browser storage.
-- The owner's authenticated `GET /api/public/engine/v1/copier/status` checks the broker and reports `copyingActive: false`.
-- This endpoint does not send trading commands, create a grid or copy historical trades.
+- Source: PLUTUS account 7388181, US30 only, verified source owner.
+- Target: cTrader demo 10147665 (internal account 49894403), US30 10015. Every session verifies the target is still demo.
+- Reverse buy/sell, use exact source lots and current broker lotSize. No independent strategy, pending grid, TP or SL is added. Closing follows the actual source close.
+- Do not touch the existing test position 708399413 (`latency-test`), or any unrelated position.
 
-## Not activated
+## Delivery implemented
 
-A successful connection is not a running copier. No cTrader order submission is implemented, and no schedule or subscription starts trading.
+Actual source transactions enqueue OPEN/CLOSE events uniquely. Server quote processing dispatches immediately after US30 ticks, candle reconciliation, risk evaluation and bot actions; authenticated engine writes also dispatch after success. No new polling schedule was added.
 
-Before activation, implement and verify:
+A persistent single-dispatch lease serializes all requests. Each event is claimed atomically before sending. A crash or an unconfirmed/partial fill halts further dispatch as UNCERTAIN, without retrying an open. Operators must reconcile target positions AND broker deals before clearing uncertainty. An empty positions list alone does not prove an uncertain order never filled.
 
-1. Durable, transaction-ordered delivery of actual source OPEN and CLOSE events, waking on events rather than minute polling. Cover positions inserted and closed within the same transaction.
-2. Persistent unique source-position mapping, serialized dispatch and ambiguous-order locks. Reconcile broker positions and deals after a lost response; never retry an uncertain open blindly.
-3. Confirm source owner and target demo identity on every connection. Ignore gold and other source accounts; never close unrelated broker positions.
-4. Use the source volume exactly, invert buy/sell, close only the mapped target when the source closes. No independent strategy or invented TP/SL.
-5. Secure persisted token rotation and expiry handling. A token exchange response must be stored atomically before retiring the old refresh token.
-6. Read broker contract economics and compare dollar-per-index-point exposure, not lot labels alone; equal labels across brokers need not mean equal risk.
-7. Verify real source events through broker execution reports and target read-back during an open-market demo session, including restart, rejection, duplicate event and lost acknowledgement cases.
+OPEN events predating activation, older than five seconds or whose source is already closed are skipped. Historical queue events were excluded at activation. A source opened and closed in one transaction is not replayed. CLOSE uses only the persisted source mapping and broker read-back; an absent previously confirmed target is already closed. Duplicate target comments and mismatched symbols halt dispatch.
 
-The managed application currently has no configured durable connection service or durable dispatch binding. A browser timer, in-memory socket or detached sandbox process is not an acceptable substitute for unattended copying. Deployment support for the durable component must be confirmed before activation; costs and execution latency must not be presented as zero or guaranteed.
+Tokens renew under the same lease, are encrypted with AES-GCM using a key derived from the server-only client secret, and are stored atomically in a private RLS table. If rotating credentials, obtain fresh authorization if the stored tokens cannot be decrypted. Never log a token response.
 
-Publishing is required for the new status endpoint and stored server secrets to reach the published application. Publishing does not activate copying.
+## Timing and remaining limits
 
-Credentials shared in chat should be rotated using secure secret forms before unattended activation.
+Hosting is request-scoped; no reliable cross-request persistent socket binding exists in this project. A session is reused within a bounded dispatch batch then closed. The existing minute quote monitor remains the unattended trigger; source prices are not a continuous tick feed. Copy dispatch does not wait for an additional minute after a source transaction processed by the server, but requests, database reads, network and broker fills add latency.
+
+No sub-250ms execution guarantee is made. Read-only socket measurements are not order execution timings. Durable low-latency event wake-up and a supported persistent connection host are needed before claiming unattended fast copying. The current fallback can miss opens due to its intentional freshness cutoff; skipped opens are visible in the queue.
+
+The owner-only status endpoint distinguishes `dispatchEnabled`, confirmed opens and `copyingActive`. Actual copying is not reported active before a confirmed source-driven target OPEN. `latency_ms` measures event handling; it excludes connection setup and queue age and is NOT end-to-end latency.
+
+## Validation and deployment
+
+Unit tests cover inversion, exact volume, demo-only identity, accepted-vs-filled acknowledgement, partial execution halt, confirmed closure, old/closed/stale source exclusion and token encryption. Broker authentication and secure token renewal were checked live without new trading commands.
+
+Publishing is still required for changed server code. A genuine source-driven open/close during an open-market demo session, published-runtime socket compatibility, crash recovery and dollar-per-point economic equivalence have not yet been verified. No claim of profitable copying or full readiness follows from handshake success. Secrets previously shared in chat should be rotated through secure secret forms.

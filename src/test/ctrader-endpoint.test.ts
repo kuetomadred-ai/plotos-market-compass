@@ -14,6 +14,21 @@ vi.mock("@supabase/supabase-js", () => ({
   }),
 }));
 vi.mock("@/lib/ctrader.server", () => ({ inspectCTraderConnection: mocks.inspect }));
+vi.mock("@/integrations/supabase/client.server", () => ({
+  supabaseAdmin: {
+    from: (table: string) => {
+      const chain = {
+        select: () => chain,
+        eq: () => chain,
+        in: () => chain,
+        maybeSingle: async () => ({ data: null, error: null }),
+        single: async () => ({ data: { enabled: true, activated_at: null }, error: null }),
+        then: (resolve: (value: unknown) => void) => resolve({ count: 0, error: null }),
+      };
+      return chain;
+    },
+  },
+}));
 
 describe("private copier endpoint", () => {
   beforeEach(() => {
@@ -78,10 +93,12 @@ describe("private copier endpoint", () => {
       expect(response.status).toBe(200);
       expect(response.headers.get("cache-control")).toBe("no-store");
       const body = await response.text();
-      expect(JSON.parse(body)).toEqual({
+      expect(JSON.parse(body)).toMatchObject({
         connected: true,
         copyingActive: false,
         targetAccount: 10147665,
+        dispatchEnabled: false,
+        latencyGuaranteed: false,
       });
       expect(body).not.toContain("secret-fixture");
       expect(body).not.toContain("token-fixture");

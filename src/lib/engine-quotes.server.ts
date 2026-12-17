@@ -1,6 +1,7 @@
 import { supabaseAdmin } from '@/integrations/supabase/client.server'
 import { parseQuotes } from './terminal-contract'
 import { parseRiskBars } from './engine-candles'
+import { dispatchCTraderEvents } from './ctrader-dispatch.server'
 
 export async function reconcileEngineProtection(symbols?: string[]) {
   const { data, error } = await supabaseAdmin.from('pf_engine_positions').select('symbol,opened_at,protection_changed_at,risk_checked_at').eq('status', 'OPEN').or('stop_loss.not.is.null,take_profit.not.is.null')
@@ -20,6 +21,7 @@ export async function reconcileEngineProtection(symbols?: string[]) {
       if (!bars.length) return { closed: 0, unresolved: 0, failed: 0 }
       const { data: result, error: rpcError } = await supabaseAdmin.rpc('pf_engine_reconcile_candles', { p_symbol: symbol, p_bars: bars, p_basis: basis })
       if (rpcError) throw new Error('Reconciliation failed')
+      if (symbol === 'US30') await dispatchCTraderEvents()
       const summary = result as { closed?: number; unresolved?: number } | null
       return { closed: summary?.closed ?? 0, unresolved: summary?.unresolved ?? 0, failed: 0 }
     } catch { return { closed: 0, unresolved: 0, failed: 1 } }
@@ -43,11 +45,14 @@ export async function refreshEngineQuotes(withCandles = false) {
   for (const quote of parseQuotes(payload, symbols)) {
     const { error: tickError } = await supabaseAdmin.rpc('pf_engine_process_tick', { p_symbol: quote.symbol, p_bid: quote.bid, p_ask: quote.ask, p_quote_at: quote.quoteAt })
     if (tickError) { failed++; continue }
+    if (quote.symbol === 'US30') await dispatchCTraderEvents()
     processed++
   }
   const { error: riskError } = await supabaseAdmin.rpc('pf_engine_evaluate_all')
   if (riskError) throw new Error('Risk evaluation failed')
+  await dispatchCTraderEvents()
   // Server-side bots act on fresh quotes after risk enforcement.
   const { data: botActions } = await supabaseAdmin.rpc('pf_engine_bot_step')
-  return { processed, failed, reconciliation }
+  const copying = await dispatchCTraderEvents()
+  return { processed, failed, reconciliation, copying }
 }

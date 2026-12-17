@@ -50,19 +50,28 @@ export type Database = {
       }
       pf_ctrader_copier_settings: {
         Row: {
+          activated_at: string | null
           enabled: boolean
           id: boolean
+          lease_owner: string | null
+          lease_until: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          activated_at?: string | null
           enabled?: boolean
           id?: boolean
+          lease_owner?: string | null
+          lease_until?: string | null
           updated_at?: string
         }
         Update: {
+          activated_at?: string | null
           enabled?: boolean
           id?: boolean
+          lease_owner?: string | null
+          lease_until?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -110,6 +119,28 @@ export type Database = {
           source_position_id?: string
           status?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      pf_ctrader_credentials: {
+        Row: {
+          encrypted_tokens: string
+          expires_at: string
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          encrypted_tokens: string
+          expires_at: string
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          encrypted_tokens?: string
+          expires_at?: string
+          id?: boolean
+          updated_at?: string
         }
         Relationships: []
       }
@@ -829,6 +860,12 @@ export type Database = {
         Args: { p_bot_id?: string; p_now?: string }
         Returns: number
       }
+      pf_ctrader_acquire: { Args: { p_owner: string }; Returns: boolean }
+      pf_ctrader_claim: {
+        Args: { p_id: number; p_owner: string }
+        Returns: boolean
+      }
+      pf_ctrader_release: { Args: { p_owner: string }; Returns: undefined }
       pf_engine_bot_step: { Args: Record<PropertyKey, never>; Returns: number }
       pf_engine_cancel_order: {
         Args: { p_order_id: string; p_user_id: string }

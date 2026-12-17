@@ -4,6 +4,7 @@ import {
   copierTargetAccount,
   exactBrokerVolume,
   reverseSide,
+  validateDemoTarget,
 } from "./ctrader-contract";
 import { openBrokerSocket } from "./ctrader.server";
 
@@ -29,8 +30,15 @@ export class CTraderSession {
         waiter.reject(new Error(String(p["errorCode"] ?? "BROKER_ERROR") + (p["description"] ? `: ${String(p["description"])}` : "")));
         return;
       }
-      if (process.env["CTRADER_DEBUG"]) console.log(JSON.stringify(message));
-      if (message.payloadType === 2126 && Number(message.payload?.["executionType"]) === 2 && waiter.accept.includes(2126)) return;
+      if (message.payloadType === 2126 && waiter.accept.includes(2126)) {
+        const execution = Number(message.payload?.["executionType"]);
+        if (execution === 2) return; // ORDER_ACCEPTED is not a fill.
+        if (execution !== 3) {
+          this.waiters.delete(message.clientMsgId);
+          waiter.reject(new Error("Incomplete broker execution; reconcile before retry"));
+          return;
+        }
+      }
       if (waiter.accept.includes(message.payloadType)) {
         this.waiters.delete(message.clientMsgId);
         waiter.resolve(message);
@@ -45,6 +53,9 @@ export class CTraderSession {
     const session = new CTraderSession(await connect());
     try {
       await session.request(2100, { clientId: credentials.clientId, clientSecret: credentials.clientSecret }, [2101]);
+      const accounts = await session.request(2149, { accessToken: credentials.accessToken }, [2150]);
+      const targets = z.array(z.unknown()).parse(accounts.payload?.["ctidTraderAccount"]);
+      validateDemoTarget(targets.find((value) => typeof value === "object" && value !== null && Number((value as Record<string, unknown>)["ctidTraderAccountId"]) === copierTargetAccount));
       await session.request(2102, { ctidTraderAccountId: copierTargetAccount, accessToken: credentials.accessToken }, [2103]);
     } catch (error) { session.close(); throw error; }
     return session;
@@ -84,7 +95,11 @@ export class CTraderSession {
       const p = raw as Record<string, unknown>;
       const td = (p["tradeData"] ?? {}) as Record<string, unknown>;
       if (td["label"] !== copierLabel || typeof td["comment"] !== "string") continue;
-      map.set(td["comment"], { positionId: Number(p["positionId"]), volume: Number(td["volume"]) });
+      if (Number(td["symbolId"]) !== copierSymbolId) throw new Error("Unexpected mapped symbol");
+      if (map.has(td["comment"])) throw new Error("Duplicate target positions; manual reconciliation required");
+      const positionId = Number(p["positionId"]), volume = Number(td["volume"]);
+      if (!Number.isSafeInteger(positionId) || positionId <= 0 || !Number.isSafeInteger(volume) || volume <= 0) throw new Error("Invalid mapped position");
+      map.set(td["comment"], { positionId, volume });
     }
     return map;
   }
@@ -98,11 +113,15 @@ export class CTraderSession {
     const position = (res.payload?.["position"] ?? {}) as Record<string, unknown>;
     const positionId = Number(position["positionId"]);
     if (!Number.isSafeInteger(positionId) || positionId <= 0) throw new Error("Broker did not report a position");
+    const td = (position["tradeData"] ?? {}) as Record<string, unknown>;
+    if (Number(td["volume"]) !== volume || Number(td["symbolId"]) !== copierSymbolId) throw new Error("Incomplete or unexpected fill; reconcile before retry");
     return positionId;
   }
 
   async closePosition(positionId: number, volume: number) {
-    await this.request(2111, { ctidTraderAccountId: copierTargetAccount, positionId, volume }, [2126]);
+    const res = await this.request(2111, { ctidTraderAccountId: copierTargetAccount, positionId, volume }, [2126]);
+    const position = (res.payload?.["position"] ?? {}) as Record<string, unknown>;
+    if (Number(position["positionId"]) !== positionId || Number(position["positionStatus"]) !== 2) throw new Error("Close not confirmed; reconcile before retry");
   }
 
   close() { try { this.socket.close(); } catch { /* already closed */ } }

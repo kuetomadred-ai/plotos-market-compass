@@ -31,7 +31,16 @@ export async function handleTerminalRequest(request: Request, path: string) {
       const accessToken = process.env['CTRADER_ACCESS_TOKEN']
       if (!clientId || !clientSecret || !accessToken) return reply({ connected: false, copyingActive: false, error: 'Copier credentials unavailable' }, 503)
       const { inspectCTraderConnection } = await import('./ctrader.server')
-      return reply(await inspectCTraderConnection({ clientId, clientSecret, accessToken }))
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+      const { data: stored, error: storedError } = await supabaseAdmin.from('pf_ctrader_credentials').select('encrypted_tokens').eq('id', true).maybeSingle()
+      if (storedError) throw storedError
+      const { unsealTokens } = await import('./ctrader-tokens.server')
+      const effectiveToken = stored ? (await unsealTokens(stored.encrypted_tokens, clientSecret)).accessToken : accessToken
+      const connection = await inspectCTraderConnection({ clientId, clientSecret, accessToken: effectiveToken })
+      const { data: settings } = await supabaseAdmin.from('pf_ctrader_copier_settings').select('enabled,activated_at').eq('id', true).single()
+      const { count: blocked } = await supabaseAdmin.from('pf_ctrader_copy_events').select('id', { count: 'exact', head: true }).in('status', ['UNCERTAIN', 'FAILED', 'PROCESSING'])
+      const { count: confirmed } = await supabaseAdmin.from('pf_ctrader_copy_events').select('id', { count: 'exact', head: true }).eq('status', 'DONE').eq('kind', 'OPEN')
+      return reply({ ...connection, dispatchEnabled: settings?.enabled === true && !!settings.activated_at, copyingActive: settings?.enabled === true && !!settings.activated_at && blocked === 0 && (confirmed ?? 0) > 0, confirmedOpens: confirmed ?? 0, blockedEvents: blocked, executionMode: 'request-scoped', latencyGuaranteed: false, blockers: ['published_execution_verification', 'durable_low_latency_connection'] })
     }
     if (request.method === 'GET' && path === 'v1/accounts') {
       const { data, error } = await client.from('pf_engine_accounts').select('*').eq('user_id', userId).order('id')
@@ -126,6 +135,8 @@ export async function handleTerminalRequest(request: Request, path: string) {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     const { data, error } = await (supabaseAdmin as SupabaseClient).rpc(rpc, args)
     if (error) return reply({ error: error.message }, error.code === '42501' ? 403 : error.code === 'P0002' ? 404 : error.code === '55000' ? 409 : 400)
+    const { dispatchCTraderEvents } = await import('./ctrader-dispatch.server')
+    await dispatchCTraderEvents()
     return reply(data)
   } catch (e) {
     if (e instanceof z.ZodError || e instanceof SyntaxError) return reply({ error: 'Invalid request' }, 400)

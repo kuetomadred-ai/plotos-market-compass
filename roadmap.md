@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Finish safe request-scoped reverse-copy dispatch, token renewal, persistent locks, stale-event exclusion and tests.
+- [ ] Verify published demo execution and measured latency; unattended sub-quarter-second copying requires a supported durable connection service, not an in-memory socket.
+
 - [ ] Connect source-only reverse copying from Dow 7388181 to cTrader demo 10147665. Credentials and read-only connection checks first; activation is blocked until durable event delivery, duplicate-order locks, token renewal and a real-session demo flow are verified. Never substitute a standalone grid or minute polling for fast copying.
   - [x] Store cTrader credentials securely and verify application, selected demo account and US30 contract through the new read-only handshake.
 
